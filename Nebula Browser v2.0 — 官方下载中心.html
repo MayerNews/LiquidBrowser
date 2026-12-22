@@ -1,0 +1,1553 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Nebula Browser v2.0 — 官方下载中心</title>
+<style>
+  :root {
+    --bg-deep: #040914;
+    --glass-bg: rgba(14, 24, 46, 0.50);
+    --glass-strong: rgba(16, 28, 54, 0.70);
+    --glass-border: rgba(125, 211, 252, 0.28);
+    --glass-highlight: rgba(255, 255, 255, 0.24);
+    --text-main: #f8fafc;
+    --text-sub: rgba(203, 213, 225, 0.80);
+    --accent: #38bdf8;
+    --accent-2: #6366f1;
+    --accent-glow: rgba(56, 189, 248, 0.34);
+    --success: #34d399;
+    --warning: #fbbf24;
+    --orb-1: rgba(56, 189, 248, 0.34);
+    --orb-2: rgba(99, 102, 241, 0.28);
+    --orb-3: rgba(14, 165, 233, 0.22);
+    --jelly: cubic-bezier(0.34, 1.56, 0.64, 1);
+    --smooth: cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  body.theme-aurora {
+    --bg-deep: #e8f1fb;
+    --glass-bg: rgba(255, 255, 255, 0.62);
+    --glass-strong: rgba(255, 255, 255, 0.84);
+    --glass-border: rgba(255, 255, 255, 0.92);
+    --glass-highlight: rgba(255, 255, 255, 0.95);
+    --text-main: #0f172a;
+    --text-sub: rgba(51, 65, 85, 0.82);
+    --accent: #007aff;
+    --accent-2: #38bdf8;
+    --accent-glow: rgba(0, 122, 255, 0.24);
+    --orb-1: rgba(56, 189, 248, 0.42);
+    --orb-2: rgba(167, 139, 250, 0.35);
+    --orb-3: rgba(52, 211, 153, 0.26);
+  }
+
+  body.theme-violet {
+    --bg-deep: #0e071e;
+    --glass-bg: rgba(34, 19, 64, 0.52);
+    --glass-strong: rgba(40, 22, 74, 0.74);
+    --glass-border: rgba(196, 181, 253, 0.30);
+    --text-main: #f5f3ff;
+    --text-sub: rgba(221, 214, 254, 0.80);
+    --accent: #a78bfa;
+    --accent-2: #ec4899;
+    --accent-glow: rgba(167, 139, 250, 0.34);
+    --orb-1: rgba(139, 92, 246, 0.38);
+    --orb-2: rgba(236, 72, 153, 0.26);
+    --orb-3: rgba(59, 130, 246, 0.22);
+  }
+
+  body.theme-emerald {
+    --bg-deep: #051515;
+    --glass-bg: rgba(10, 36, 36, 0.54);
+    --glass-strong: rgba(12, 42, 42, 0.76);
+    --glass-border: rgba(110, 231, 183, 0.28);
+    --text-main: #ecfdf5;
+    --text-sub: rgba(167, 243, 208, 0.78);
+    --accent: #34d399;
+    --accent-2: #06b6d4;
+    --accent-glow: rgba(52, 211, 153, 0.30);
+    --orb-1: rgba(16, 185, 129, 0.36);
+    --orb-2: rgba(6, 182, 212, 0.28);
+    --orb-3: rgba(59, 130, 246, 0.18);
+  }
+
+  * {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    min-height: 100%;
+    font-family: "Inter", -apple-system, BlinkMacSystemFont, "SF Pro Display", "PingFang SC", "Microsoft YaHei", sans-serif;
+    background: var(--bg-deep);
+    color: var(--text-main);
+    overflow-x: hidden;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* 60+ FPS GPU 合成极光流体背景层（仅使用 transform 与 opacity） */
+  .bg-canvas {
+    position: fixed;
+    inset: 0;
+    z-index: -2;
+    overflow: hidden;
+    pointer-events: none;
+    contain: strict;
+  }
+
+  .orb {
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(72px);
+    will-change: transform;
+    transform: translate3d(0, 0, 0);
+  }
+
+  .orb-1 {
+    width: 520px;
+    height: 520px;
+    top: -120px;
+    left: -100px;
+    background: var(--orb-1);
+    animation: driftA 18s ease-in-out infinite alternate;
+  }
+
+  .orb-2 {
+    width: 480px;
+    height: 480px;
+    top: 28%;
+    right: -140px;
+    background: var(--orb-2);
+    animation: driftB 22s ease-in-out infinite alternate;
+  }
+
+  .orb-3 {
+    width: 420px;
+    height: 420px;
+    bottom: -140px;
+    left: 28%;
+    background: var(--orb-3);
+    animation: driftC 20s ease-in-out infinite alternate;
+  }
+
+  @keyframes driftA {
+    0% { transform: translate3d(0, 0, 0) scale(1); }
+    100% { transform: translate3d(90px, 60px, 0) scale(1.12); }
+  }
+  @keyframes driftB {
+    0% { transform: translate3d(0, 0, 0) scale(1.06); }
+    100% { transform: translate3d(-80px, -50px, 0) scale(0.96); }
+  }
+  @keyframes driftC {
+    0% { transform: translate3d(0, 0, 0) scale(0.98); }
+    100% { transform: translate3d(-60px, -70px, 0) scale(1.1); }
+  }
+
+  /* 液态玻璃通用材质 */
+  .glass {
+    position: relative;
+    background: var(--glass-bg);
+    border: 1px solid var(--glass-border);
+    backdrop-filter: blur(22px) saturate(165%);
+    -webkit-backdrop-filter: blur(22px) saturate(165%);
+    box-shadow:
+      0 18px 46px rgba(0, 0, 0, 0.22),
+      inset 0 1px 0 var(--glass-highlight);
+    transform: translate3d(0, 0, 0);
+  }
+
+  /* 果冻弹射入场动画（与安卓端 OvershootInterpolator(1.55f) 一致） */
+  .jelly-in {
+    opacity: 0;
+    transform: translate3d(0, 24px, 0) scale(0.88);
+    animation: jellyEnter 0.62s var(--jelly) forwards;
+    will-change: transform, opacity;
+  }
+
+  .delay-1 { animation-delay: 0.05s; }
+  .delay-2 { animation-delay: 0.12s; }
+  .delay-3 { animation-delay: 0.19s; }
+  .delay-4 { animation-delay: 0.26s; }
+  .delay-5 { animation-delay: 0.33s; }
+
+  @keyframes jellyEnter {
+    0% { opacity: 0; transform: translate3d(0, 28px, 0) scale(0.84); }
+    58% { opacity: 1; transform: translate3d(0, -4px, 0) scale(1.03); }
+    82% { transform: translate3d(0, 1px, 0) scale(0.99); }
+    100% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+  }
+
+  .jelly-pop-hit {
+    animation: jellyPopHit 0.42s var(--jelly) !important;
+  }
+
+  @keyframes jellyPopHit {
+    0% { transform: translate3d(0, 0, 0) scale(0.91); }
+    55% { transform: translate3d(0, -3px, 0) scale(1.045); }
+    100% { transform: translate3d(0, 0, 0) scale(1); }
+  }
+
+  .page {
+    max-width: 1120px;
+    margin: 0 auto;
+    padding: 18px 20px 64px;
+  }
+
+  /* 顶部液态玻璃导航栏 */
+  .navbar {
+    position: sticky;
+    top: 14px;
+    z-index: 40;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 10px 16px;
+    border-radius: 999px;
+    margin-bottom: 36px;
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    text-decoration: none;
+    color: var(--text-main);
+    white-space: nowrap;
+  }
+
+  /* 左上角镂空浏览器图标（纯 SVG 负空间镂空，透出背景流光） */
+  .hollow-logo {
+    width: 36px;
+    height: 36px;
+    flex-shrink: 0;
+    transition: transform 0.35s var(--jelly);
+  }
+
+  .brand:hover .hollow-logo {
+    transform: rotate(-14deg) scale(1.1);
+  }
+
+  .brand-name {
+    font-size: 16px;
+    font-weight: 700;
+    letter-spacing: -0.2px;
+  }
+
+  .brand-ver {
+    font-size: 11px;
+    font-weight: 600;
+    padding: 3px 8px;
+    border-radius: 999px;
+    color: var(--accent);
+    border: 1px solid var(--glass-border);
+    background: rgba(255, 255, 255, 0.06);
+  }
+
+  .nav-right {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: nowrap;
+  }
+
+  .theme-dots {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 9px;
+    border-radius: 999px;
+    border: 1px solid var(--glass-border);
+    background: rgba(255, 255, 255, 0.05);
+  }
+
+  .t-dot {
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    border: 1.5px solid rgba(255, 255, 255, 0.55);
+    cursor: pointer;
+    padding: 0;
+    transition: transform 0.28s var(--jelly);
+  }
+
+  .t-dot:hover { transform: scale(1.22); }
+  .t-dot.active { transform: scale(1.25); box-shadow: 0 0 0 2px var(--accent); }
+
+  .pill-btn {
+    border: 1px solid var(--glass-border);
+    background: rgba(255, 255, 255, 0.08);
+    color: var(--text-main);
+    border-radius: 999px;
+    padding: 7px 14px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: transform 0.28s var(--jelly), background 0.2s ease, border-color 0.2s ease;
+  }
+
+  .pill-btn:hover {
+    transform: translate3d(0, -2px, 0) scale(1.03);
+    border-color: var(--accent);
+  }
+
+  .pill-btn:active {
+    transform: scale(0.92);
+  }
+
+  .pill-btn.primary {
+    background: linear-gradient(135deg, var(--accent), var(--accent-2));
+    border-color: transparent;
+    color: #fff;
+    box-shadow: 0 10px 24px var(--accent-glow);
+  }
+
+  /* Hero 区 */
+  .hero {
+    display: grid;
+    grid-template-columns: 1.2fr 0.8fr;
+    gap: 28px;
+    align-items: center;
+    padding: 36px 34px;
+    border-radius: 36px;
+    margin-bottom: 30px;
+  }
+
+  .hero-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--accent);
+    padding: 6px 14px;
+    border-radius: 999px;
+    border: 1px solid var(--glass-border);
+    background: rgba(255, 255, 255, 0.06);
+    margin-bottom: 16px;
+  }
+
+  .pulse-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--success);
+    box-shadow: 0 0 12px var(--success);
+  }
+
+  h1 {
+    margin: 0 0 14px;
+    font-size: clamp(32px, 5vw, 50px);
+    line-height: 1.08;
+    letter-spacing: -1.2px;
+    font-weight: 800;
+  }
+
+  .grad-text {
+    background: linear-gradient(135deg, var(--accent), var(--accent-2));
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  .hero-desc {
+    margin: 0 0 24px;
+    font-size: 15px;
+    line-height: 1.65;
+    color: var(--text-sub);
+    max-width: 560px;
+  }
+
+  .hero-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    align-items: center;
+  }
+
+  .hero-cta {
+    border: none;
+    border-radius: 999px;
+    padding: 13px 26px;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    color: #fff;
+    background: linear-gradient(135deg, var(--accent), var(--accent-2));
+    box-shadow: 0 14px 32px var(--accent-glow);
+    transition: transform 0.3s var(--jelly);
+  }
+
+  .hero-cta:hover { transform: translate3d(0, -3px, 0) scale(1.04); }
+  .hero-cta:active { transform: scale(0.92); }
+
+  .hero-sec {
+    border: 1px solid var(--glass-border);
+    border-radius: 999px;
+    padding: 12px 22px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    background: rgba(255, 255, 255, 0.08);
+    color: var(--text-main);
+    transition: transform 0.3s var(--jelly), border-color 0.2s ease;
+  }
+
+  .hero-sec:hover { transform: translate3d(0, -2px, 0) scale(1.03); border-color: var(--accent); }
+  .hero-sec:active { transform: scale(0.93); }
+
+  .hero-visual {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+  }
+
+  .earth-stage {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    cursor: grab;
+    user-select: none;
+    touch-action: none;
+  }
+
+  .earth-stage:active { cursor: grabbing; }
+
+  .earth-orbit-frame {
+    position: relative;
+    width: 300px;
+    height: 300px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: transform 0.45s var(--jelly);
+    will-change: transform;
+  }
+
+  .earth-orbit-frame:hover {
+    transform: scale(1.04);
+  }
+
+  .earth-canvas {
+    width: 300px;
+    height: 300px;
+    display: block;
+    filter: drop-shadow(0 22px 42px rgba(2, 8, 26, 0.55));
+  }
+
+  .earth-hint {
+    font-size: 11.5px;
+    color: var(--text-sub);
+    opacity: 0.84;
+    letter-spacing: 0.2px;
+  }
+
+  /* 三平台下载卡片 */
+  .section-title-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin: 34px 4px 16px;
+    flex-wrap: wrap;
+  }
+
+  .section-title {
+    margin: 0;
+    font-size: 22px;
+    font-weight: 700;
+    letter-spacing: -0.4px;
+  }
+
+  .section-sub {
+    font-size: 13px;
+    color: var(--text-sub);
+  }
+
+  .cards-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 18px;
+  }
+
+  .dl-card {
+    border-radius: 28px;
+    padding: 24px 22px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 16px;
+    transition: transform 0.34s var(--jelly), border-color 0.25s ease;
+    will-change: transform;
+  }
+
+  .dl-card:hover {
+    transform: translate3d(0, -6px, 0) scale(1.018);
+    border-color: var(--accent);
+  }
+
+  .dl-card:active {
+    transform: scale(0.97);
+  }
+
+  .card-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+
+  .os-icon {
+    width: 48px;
+    height: 48px;
+    border-radius: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid var(--glass-border);
+    color: var(--accent);
+  }
+
+  .status-pill {
+    font-size: 11px;
+    font-weight: 600;
+    padding: 4px 10px;
+    border-radius: 999px;
+    border: 1px solid transparent;
+    white-space: nowrap;
+  }
+
+  .status-ready {
+    color: var(--success);
+    background: rgba(52, 211, 153, 0.14);
+    border-color: rgba(52, 211, 153, 0.34);
+  }
+
+  .status-pending {
+    color: var(--warning);
+    background: rgba(251, 191, 36, 0.14);
+    border-color: rgba(251, 191, 36, 0.30);
+  }
+
+  .os-name {
+    margin: 4px 0 4px;
+    font-size: 21px;
+    font-weight: 700;
+  }
+
+  .os-meta {
+    font-size: 13px;
+    color: var(--text-sub);
+    line-height: 1.5;
+  }
+
+  .spec-list {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 6px 12px;
+    font-size: 12px;
+    padding: 12px 14px;
+    border-radius: 16px;
+    background: rgba(0, 0, 0, 0.14);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+  }
+
+  body.theme-aurora .spec-list {
+    background: rgba(15, 23, 42, 0.05);
+    border-color: rgba(15, 23, 42, 0.08);
+  }
+
+  .spec-k { color: var(--text-sub); }
+  .spec-v {
+    font-weight: 600;
+    text-align: right;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .dl-btn {
+    width: 100%;
+    border: none;
+    border-radius: 18px;
+    padding: 12px 16px;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    color: #fff;
+    background: linear-gradient(135deg, var(--accent), var(--accent-2));
+    box-shadow: 0 10px 24px var(--accent-glow);
+    transition: transform 0.28s var(--jelly);
+  }
+
+  .dl-btn:hover { transform: scale(1.03); }
+  .dl-btn:active { transform: scale(0.93); }
+
+  .dl-btn.secondary {
+    background: rgba(255, 255, 255, 0.09);
+    border: 1px solid var(--glass-border);
+    color: var(--text-main);
+    box-shadow: none;
+  }
+
+  /* 特性亮点 */
+  .features-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 14px;
+    margin-top: 16px;
+  }
+
+  .feat-card {
+    border-radius: 22px;
+    padding: 18px 16px;
+    transition: transform 0.3s var(--jelly);
+  }
+
+  .feat-card:hover { transform: translate3d(0, -4px, 0) scale(1.02); }
+  .feat-title { font-size: 15px; font-weight: 700; margin-bottom: 6px; }
+  .feat-desc { font-size: 12.5px; color: var(--text-sub); line-height: 1.55; }
+
+  /* 更新日志 */
+  .changelog {
+    border-radius: 26px;
+    padding: 20px 22px;
+    margin-top: 16px;
+  }
+
+  .log-item {
+    display: flex;
+    gap: 14px;
+    padding: 12px 0;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    align-items: flex-start;
+  }
+
+  .log-item:last-child { border-bottom: none; padding-bottom: 0; }
+
+  .log-ver {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--accent);
+    padding: 4px 10px;
+    border-radius: 999px;
+    border: 1px solid var(--glass-border);
+    white-space: nowrap;
+  }
+
+  .log-body { font-size: 13px; color: var(--text-sub); line-height: 1.55; }
+  .log-body strong { color: var(--text-main); }
+
+  /* 底部信息 + 实时 60+ FPS 指示器 */
+  .footer {
+    margin-top: 38px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+    font-size: 12.5px;
+    color: var(--text-sub);
+    padding: 0 4px;
+  }
+
+  .fps-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 12px;
+    border-radius: 999px;
+    font-variant-numeric: tabular-nums;
+    font-weight: 600;
+    color: var(--success);
+  }
+
+  /* 液态玻璃弹窗 & Toast */
+  .modal-mask {
+    position: fixed;
+    inset: 0;
+    z-index: 80;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    background: rgba(2, 6, 16, 0.55);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+  }
+
+  .modal-mask.show { display: flex; }
+
+  .modal-card {
+    width: 100%;
+    max-width: 440px;
+    border-radius: 30px;
+    padding: 24px;
+    background: var(--glass-strong);
+    animation: jellyEnter 0.45s var(--jelly) forwards;
+  }
+
+  .modal-title {
+    margin: 0 0 10px;
+    font-size: 19px;
+    font-weight: 700;
+  }
+
+  .modal-text {
+    font-size: 13px;
+    color: var(--text-sub);
+    line-height: 1.6;
+    word-break: break-all;
+    margin-bottom: 16px;
+  }
+
+  .modal-actions {
+    display: flex;
+    gap: 10px;
+  }
+
+  .toast {
+    position: fixed;
+    left: 50%;
+    bottom: 24px;
+    transform: translate3d(-50%, 90px, 0) scale(0.9);
+    opacity: 0;
+    z-index: 100;
+    padding: 10px 18px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 600;
+    pointer-events: none;
+    transition: transform 0.4s var(--jelly), opacity 0.25s ease;
+  }
+
+  .toast.show {
+    opacity: 1;
+    transform: translate3d(-50%, 0, 0) scale(1);
+  }
+
+  /* 响应式适配 */
+  @media (max-width: 900px) {
+    .hero { grid-template-columns: 1fr; text-align: center; padding: 28px 22px; }
+    .hero-desc { margin-left: auto; margin-right: auto; }
+    .hero-actions { justify-content: center; }
+    .cards-grid { grid-template-columns: 1fr; }
+    .upload-form { grid-template-columns: 1fr 1fr; }
+    .features-grid { grid-template-columns: 1fr 1fr; }
+  }
+
+  @media (max-width: 560px) {
+    .page { padding: 12px 14px 48px; }
+    .navbar { padding: 8px 12px; }
+    .brand-ver { display: none; }
+    .upload-form { grid-template-columns: 1fr; }
+    .features-grid { grid-template-columns: 1fr; }
+    .earth-orbit-frame, .earth-canvas { width: 230px; height: 230px; }
+  }
+</style>
+</head>
+<body class="theme-earth">
+  <div class="bg-canvas" aria-hidden="true">
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+  </div>
+
+  <div class="page">
+    <!-- 顶部悬浮液态玻璃导航栏 -->
+    <header class="navbar glass jelly-in">
+      <a href="#top" class="brand" id="brandHome">
+        <!-- 左上角：Nebula Browser 镂空轨道地球图标（透明负空间透出流光背景） -->
+        <svg class="hollow-logo" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Nebula Browser 镂空图标">
+          <defs>
+            <linearGradient id="nebStroke" x1="0" y1="0" x2="64" y2="64" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="currentColor" stop-opacity="0.98"/>
+              <stop offset="100%" stop-color="#38bdf8" stop-opacity="0.95"/>
+            </linearGradient>
+            <mask id="ringCut">
+              <rect width="64" height="64" fill="white"/>
+              <!-- 镂空前环穿过球体的负空间缝隙 -->
+              <ellipse cx="32" cy="32" rx="28" ry="10.5" transform="rotate(-24 32 32)" fill="none" stroke="black" stroke-width="5.2"/>
+            </mask>
+          </defs>
+          <!-- 外圈镂空星轨圆环 -->
+          <circle cx="32" cy="32" r="18.5" stroke="url(#nebStroke)" stroke-width="3.2" mask="url(#ringCut)"/>
+          <!-- 镂空经纬线 -->
+          <ellipse cx="32" cy="32" rx="8.5" ry="18.5" stroke="url(#nebStroke)" stroke-width="1.8" opacity="0.72" mask="url(#ringCut)"/>
+          <line x1="14" y1="32" x2="50" y2="32" stroke="url(#nebStroke)" stroke-width="1.6" opacity="0.58" mask="url(#ringCut)"/>
+          <!-- 斜向卫星轨道环（镂空空心双轨） -->
+          <ellipse cx="32" cy="32" rx="27" ry="10" transform="rotate(-24 32 32)" stroke="url(#nebStroke)" stroke-width="2.4"/>
+          <!-- 轨道上的卫星光点 -->
+          <circle cx="53.5" cy="20.5" r="3.4" fill="none" stroke="#38bdf8" stroke-width="2.2"/>
+        </svg>
+        <span class="brand-name">Nebula Browser</span>
+        <span class="brand-ver" id="navVerBadge">v2.0</span>
+      </a>
+
+      <div class="nav-right">
+        <div class="theme-dots" title="切换液态玻璃主题">
+          <button class="t-dot active" data-theme="earth" style="background:#38bdf8" aria-label="深空地球主题"></button>
+          <button class="t-dot" data-theme="aurora" style="background:#f8fafc" aria-label="极光冰蓝主题"></button>
+          <button class="t-dot" data-theme="violet" style="background:#a78bfa" aria-label="星云紫主题"></button>
+          <button class="t-dot" data-theme="emerald" style="background:#34d399" aria-label="翡翠青主题"></button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Hero 主视觉 -->
+    <section id="top" class="hero glass jelly-in delay-1">
+      <div>
+        <div class="hero-badge">
+          <span class="pulse-dot"></span>
+          <span>最新版本 <strong id="heroVerText">v2.0</strong> · 液态玻璃内核</span>
+        </div>
+        <h1>轻盈如玻璃，<br><span class="grad-text">迅捷如星轨</span></h1>
+        <p class="hero-desc">
+          Nebula Browser（星云浏览器）采用全圆润胶囊合体底栏、GPU 加速果冻弹射动效、内置 AI 网页助手、下载管理器与严格 SSL 安全支付护盾，现已提供 Windows、iOS 与 Android 跨平台 v2.0 版本下载。
+        </p>
+        <div class="hero-actions">
+          <button class="hero-cta" id="btnQuickDownload" type="button">立即下载当前平台 v2.0</button>
+          <button class="hero-sec" id="btnScrollCards" type="button">查看全部版本</button>
+        </div>
+      </div>
+      <div class="hero-visual">
+        <div class="earth-stage" id="earthStage" title="拖动旋转地球 / 双击切换自转速度">
+          <div class="earth-orbit-frame" id="heroOrbit">
+            <canvas class="earth-canvas" id="earthCanvas" width="300" height="300" aria-label="Nebula Browser 3D 自转地球与卫星轨道环"></canvas>
+          </div>
+          <span class="earth-hint" id="earthHint">23.4° 倾角 3D 自转 · 可拖动视角</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- 三平台下载卡片 -->
+    <div id="downloads" class="section-title-row jelly-in delay-2">
+      <div>
+        <h2 class="section-title">选择你的平台</h2>
+        <div class="section-sub">当前正式版 <span id="subVerLabel">v2.0</span> · 全平台统一液态玻璃视觉与校验信息</div>
+      </div>
+      <span class="glass fps-pill" id="fpsIndicator">60 FPS · 果冻动效</span>
+    </div>
+
+    <section class="cards-grid" id="cardsGrid"></section>
+
+    <!-- 核心特性 -->
+    <div class="section-title-row jelly-in delay-4">
+      <h2 class="section-title">为什么选择 Nebula Browser v2.0</h2>
+    </div>
+    <section class="features-grid jelly-in delay-5">
+      <div class="feat-card glass">
+        <div class="feat-title">底部合体液态玻璃栏</div>
+        <div class="feat-desc">搜索与五键导航融为一体，全圆润胶囊底座，单手拇指轻松触达。</div>
+      </div>
+      <div class="feat-card glass">
+        <div class="feat-title">Nebula AI 网页助手</div>
+        <div class="feat-desc">一键总结网页、提取要点、翻译、护眼阅读与安全扫描，支持接入自定义 API。</div>
+      </div>
+      <div class="feat-card glass">
+        <div class="feat-title">安全支付与隐私护盾</div>
+        <div class="feat-desc">严格 SSL 证书校验、防截屏遮挡、追踪器拦截、支付宝与微信支付二次确认。</div>
+      </div>
+      <div class="feat-card glass">
+        <div class="feat-title">内置下载管理器</div>
+        <div class="feat-desc">携带 Cookie 安全下载，显示来源域名与 HTTPS 状态，记录持久保存随时打开。</div>
+      </div>
+    </section>
+
+    <!-- 更新日志 -->
+    <div class="section-title-row jelly-in delay-5">
+      <h2 class="section-title">版本更新日志</h2>
+    </div>
+    <section class="changelog glass jelly-in delay-5" id="changelogList"></section>
+
+    <footer class="footer">
+      <span>Nebula Browser v2.0 · 地球卫星环设计语言</span>
+      <span id="fpsDetail">帧率引擎：GPU Transform 合成</span>
+    </footer>
+  </div>
+
+  <!-- 液态玻璃下载详情弹窗 -->
+  <div class="modal-mask" id="dlModal">
+    <div class="modal-card glass">
+      <h3 class="modal-title" id="modalTitle">下载 Nebula Browser</h3>
+      <div class="modal-text" id="modalText"></div>
+      <div class="modal-actions">
+        <button class="pill-btn" id="btnCopyHash" type="button" style="flex:1">复制 SHA-256</button>
+        <button class="pill-btn primary" id="btnModalConfirm" type="button" style="flex:1">关闭</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast glass" id="toast"></div>
+
+<script>
+  const STORAGE_KEY = 'nebula_download_center_v2_1';
+
+  const DEFAULT_RELEASES = {
+    windows: {
+      id: 'windows',
+      name: 'Windows',
+      arch: 'Windows 10 / 11 · 便携应用模式',
+      format: '.zip (Web/App 启动包)',
+      version: 'v2.0',
+      size: '152.3 KB',
+      updated: '2026-12-22',
+      sha256: '893cca21a9d58dfc2d11fb701bc4aa0899a78e089afc7e526259d323a324a3a8',
+      url: '',
+      status: 'ready',
+      fileName: 'NebulaBrowser-v2.0-Windows.zip'
+    },
+    ios: {
+      id: 'ios',
+      name: 'iOS',
+      arch: 'iOS 15.0+ · Safari 主屏幕/WebClip',
+      format: '.zip (.mobileconfig)',
+      version: 'v2.0',
+      size: '240.9 KB',
+      updated: '2026-12-22',
+      sha256: '5385169ceaee97e0556b7b73885258f8312e9fa82c0387197961a57407881f25',
+      url: '',
+      status: 'ready',
+      fileName: 'NebulaBrowser-v2.0-iOS-WebClip.zip'
+    },
+    android: {
+      id: 'android',
+      name: 'Android',
+      arch: 'Android 7.0+ (API 24–34)',
+      format: '.zip (.apk 已签名)',
+      version: 'v2.0',
+      size: '5.19 MB',
+      updated: '2026-12-22',
+      sha256: 'f2d0418b32feca951016212a03105df83a92a3e3a09b2001798b2a70554fc377',
+      url: '',
+      status: 'ready',
+      fileName: 'NebulaBrowser-v2.0-Debug-APK.zip'
+    }
+  };
+
+  const DEFAULT_LOGS = [
+    {
+      version: 'v2.0',
+      platform: 'Android',
+      date: '2026-12-22',
+      note: '更名为 Nebula Browser；新增下载插件与管理器、安全支付与隐私护盾（SSL 严格校验 / 防截屏 / 追踪拦截）、底部导航栏中央 AI 助手；同步提供由 v2.0 核心转换的 Windows 便携启动包与 iOS WebClip 体验包。'
+    },
+    {
+      version: 'v1.3',
+      platform: 'Android',
+      date: '2026-12-22',
+      note: '圆润全胶囊合体底栏、默认果冻弹射转场动效、液态玻璃时钟、相册自定义背景与用户账号系统。'
+    }
+  ];
+
+  let releases = loadState().releases;
+  let logs = loadState().logs;
+  let activeModalHash = '';
+
+  function loadState() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (parsed && parsed.releases && parsed.logs) {
+          return parsed;
+        }
+      }
+    } catch (e) {}
+    return {
+      releases: JSON.parse(JSON.stringify(DEFAULT_RELEASES)),
+      logs: DEFAULT_LOGS.slice()
+    };
+  }
+
+  function saveState() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify({ releases, logs }));
+    } catch (e) {}
+  }
+
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    clearTimeout(showToast._timer);
+    showToast._timer = setTimeout(() => t.classList.remove('show'), 2600);
+  }
+
+  function triggerJellyPop(el) {
+    if (!el) return;
+    el.classList.remove('jelly-pop-hit');
+    void el.offsetWidth;
+    el.classList.add('jelly-pop-hit');
+  }
+
+  function osSvg(id) {
+    if (id === 'windows') {
+      return '<svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M3 5.5L10.5 4.4V11.6H3V5.5ZM11.5 4.3L21 3V11.6H11.5V4.3ZM3 12.6H10.5V19.6L3 18.5V12.6ZM11.5 12.6H21V21L11.5 19.7V12.6Z"/></svg>';
+    }
+    if (id === 'ios') {
+      return '<svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M16.36 12.64c-.02-2.1 1.72-3.11 1.8-3.16-.98-1.43-2.51-1.63-3.05-1.65-1.3-.13-2.54.77-3.2.77-.66 0-1.68-.75-2.76-.73-1.42.02-2.73.83-3.46 2.1-1.48 2.56-.38 6.36 1.06 8.44.7 1.02 1.54 2.16 2.64 2.12 1.06-.04 1.46-.68 2.74-.68 1.28 0 1.64.68 2.76.66 1.14-.02 1.86-1.04 2.56-2.06.8-1.18 1.14-2.32 1.16-2.38-.03-.01-2.23-.86-2.25-3.43zM14.27 6.46c.58-.7.98-1.68.87-2.66-.84.03-1.86.56-2.46 1.26-.54.62-1.01 1.62-.88 2.58.94.07 1.89-.48 2.47-1.18z"/></svg>';
+    }
+    return '<svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M17.6 9.48l1.84-3.18c.16-.31.04-.69-.26-.85-.29-.15-.65-.06-.83.22l-1.88 3.24a11.46 11.46 0 0 0-8.94 0L5.65 5.67c-.19-.29-.58-.38-.87-.2-.28.18-.37.54-.22.83L6.4 9.48A10.78 10.78 0 0 0 1 18h22a10.78 10.78 0 0 0-5.4-8.52zM7 15.25a1.25 1.25 0 1 1 0-2.5 1.25 1.25 0 0 1 0 2.5zm10 0a1.25 1.25 0 1 1 0-2.5 1.25 1.25 0 0 1 0 2.5z"/></svg>';
+  }
+
+  function renderCards() {
+    const grid = document.getElementById('cardsGrid');
+    const order = ['windows', 'ios', 'android'];
+    grid.innerHTML = '';
+
+    order.forEach((key, idx) => {
+      const r = releases[key];
+      const hasLiveFile = Boolean(r.url);
+      const isReady = r.status === 'ready' || hasLiveFile;
+
+      const card = document.createElement('article');
+      card.className = `dl-card glass jelly-in delay-${idx + 2}`;
+      card.id = `card-${key}`;
+
+      const badgeText = isReady ? '正式版可用' : '即将发布';
+      const badgeCls = isReady ? 'status-ready' : 'status-pending';
+      const btnText = hasLiveFile
+        ? `立即下载 ${r.version}`
+        : `查看 ${r.version} 安装包与校验`;
+      const btnCls = isReady ? 'dl-btn' : 'dl-btn secondary';
+
+      const shortHash = r.sha256.length > 22 ? r.sha256.slice(0, 14) + '…' + r.sha256.slice(-6) : r.sha256;
+
+      card.innerHTML = `
+        <div>
+          <div class="card-top">
+            <div class="os-icon">${osSvg(key)}</div>
+            <span class="status-pill ${badgeCls}">${badgeText}</span>
+          </div>
+          <h3 class="os-name">${r.name}</h3>
+          <div class="os-meta">${r.arch}</div>
+        </div>
+        <div class="spec-list">
+          <span class="spec-k">当前版本</span><span class="spec-v">${r.version}</span>
+          <span class="spec-k">安装包格式</span><span class="spec-v">${r.format}</span>
+          <span class="spec-k">文件大小</span><span class="spec-v">${r.size}</span>
+          <span class="spec-k">更新日期</span><span class="spec-v">${r.updated}</span>
+          <span class="spec-k">SHA-256</span><span class="spec-v" title="${r.sha256}">${shortHash}</span>
+        </div>
+        <button class="${btnCls}" type="button" data-dl="${key}">${btnText}</button>
+      `;
+
+      grid.appendChild(card);
+    });
+
+    grid.querySelectorAll('[data-dl]').forEach((btn) => {
+      btn.addEventListener('click', () => handleDownloadClick(btn.getAttribute('data-dl')));
+    });
+
+    const latestVer = releases.android.version || 'v2.0';
+    document.getElementById('navVerBadge').textContent = latestVer;
+    document.getElementById('heroVerText').textContent = latestVer;
+    document.getElementById('subVerLabel').textContent = latestVer;
+    document.getElementById('btnQuickDownload').textContent = `立即下载 ${detectPlatformName()} ${latestVer}`;
+  }
+
+  function renderLogs() {
+    const list = document.getElementById('changelogList');
+    list.innerHTML = '';
+    logs.forEach((item) => {
+      const row = document.createElement('div');
+      row.className = 'log-item';
+      row.innerHTML = `
+        <span class="log-ver">${item.version} · ${item.platform}</span>
+        <div class="log-body"><strong>${item.date}</strong> — ${item.note}</div>
+      `;
+      list.appendChild(row);
+    });
+  }
+
+  function detectPlatformKey() {
+    const ua = navigator.userAgent.toLowerCase();
+    if (/iphone|ipad|ipod|macintosh/.test(ua)) return 'ios';
+    if (/android/.test(ua)) return 'android';
+    return 'windows';
+  }
+
+  function detectPlatformName() {
+    const k = detectPlatformKey();
+    return releases[k].name;
+  }
+
+  function handleDownloadClick(key) {
+    const r = releases[key];
+    const card = document.getElementById(`card-${key}`);
+    triggerJellyPop(card);
+
+    if (r.url) {
+      window.open(r.url, '_blank', 'noopener');
+      showToast(`正在打开 ${r.name} ${r.version} 下载链接`);
+      return;
+    }
+
+    activeModalHash = r.sha256;
+    document.getElementById('modalTitle').textContent = `${r.name} · ${r.version}`;
+    document.getElementById('modalText').innerHTML =
+      `安装包：<strong>${r.fileName}</strong><br>` +
+      `文件大小：${r.size}<br>` +
+      `SHA-256 校验：<br><code>${r.sha256}</code><br><br>` +
+      '说明：已从 Nebula Browser v2.0 核心配置好对应版本包，可直接在对话附件中下载 <strong>' + r.fileName + '</strong>。';
+    document.getElementById('dlModal').classList.add('show');
+  }
+
+  // 主题切换 + 果冻反馈
+  document.querySelectorAll('.t-dot').forEach((dot) => {
+    dot.addEventListener('click', () => {
+      const theme = dot.getAttribute('data-theme');
+      document.body.className = `theme-${theme}`;
+      document.querySelectorAll('.t-dot').forEach((d) => d.classList.remove('active'));
+      dot.classList.add('active');
+      triggerJellyPop(document.getElementById('heroOrbit'));
+      triggerJellyPop(dot);
+    });
+  });
+
+  document.getElementById('btnQuickDownload').addEventListener('click', () => {
+    handleDownloadClick(detectPlatformKey());
+  });
+  document.getElementById('btnScrollCards').addEventListener('click', () => {
+    document.getElementById('downloads').scrollIntoView({ behavior: 'smooth' });
+  });
+  document.getElementById('brandHome').addEventListener('click', (e) => {
+    e.preventDefault();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+    triggerJellyPop(document.querySelector('.hollow-logo'));
+  });
+
+  document.getElementById('btnModalConfirm').addEventListener('click', () => {
+    document.getElementById('dlModal').classList.remove('show');
+  });
+  document.getElementById('dlModal').addEventListener('click', (e) => {
+    if (e.target.id === 'dlModal') document.getElementById('dlModal').classList.remove('show');
+  });
+  document.getElementById('btnCopyHash').addEventListener('click', () => {
+    const text = activeModalHash || '';
+    if (!text) return;
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(() => showToast('已复制 SHA-256')).catch(() => fallbackCopy(text));
+    } else {
+      fallbackCopy(text);
+    }
+  });
+
+  function fallbackCopy(text) {
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    document.body.appendChild(ta);
+    ta.select();
+    try { document.execCommand('copy'); showToast('已复制 SHA-256'); } catch (e) {}
+    ta.remove();
+  }
+
+  // 实时 60+ FPS 监控（轻量 rAF，不触发重排）
+  let frames = 0;
+  let lastTs = performance.now();
+  const fpsEl = document.getElementById('fpsIndicator');
+  function tickFps(now) {
+    frames++;
+    if (now - lastTs >= 1000) {
+      const fps = Math.round((frames * 1000) / (now - lastTs));
+      fpsEl.textContent = `${Math.max(fps, 1)} FPS · 果冻动效`;
+      frames = 0;
+      lastTs = now;
+    }
+    requestAnimationFrame(tickFps);
+  }
+
+  // 60+ FPS 真 3D 球面自转地球（23.4° 地轴倾角 + 昼夜晨昏线 + 城市夜灯 + 云层差速 + 前后遮挡卫星环）
+  (function initGlobe3D() {
+    const canvas = document.getElementById('earthCanvas');
+    const stage = document.getElementById('earthStage');
+    const hint = document.getElementById('earthHint');
+    if (!canvas || !canvas.getContext) return;
+
+    const SIZE = 260;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = Math.round(SIZE * dpr);
+    canvas.height = Math.round(SIZE * dpr);
+    const ctx = canvas.getContext('2d');
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+    // 预生成等距圆柱投影地球纹理（512 x 256）
+    const TW = 512, TH = 256;
+    const texCanvas = document.createElement('canvas');
+    texCanvas.width = TW;
+    texCanvas.height = TH;
+    const tctx = texCanvas.getContext('2d');
+
+    // 深海与浅海渐变
+    const oceanGrad = tctx.createLinearGradient(0, 0, 0, TH);
+    oceanGrad.addColorStop(0.0, '#1e3a5f');
+    oceanGrad.addColorStop(0.18, '#0c4a6e');
+    oceanGrad.addColorStop(0.5, '#073b66');
+    oceanGrad.addColorStop(0.82, '#0b4469');
+    oceanGrad.addColorStop(1.0, '#1e3a5f');
+    tctx.fillStyle = oceanGrad;
+    tctx.fillRect(0, 0, TW, TH);
+
+    // 经纬度坐标 -> 纹理像素
+    function pt(lon, lat) {
+      return [((lon + 180) / 360) * TW, ((90 - lat) / 180) * TH];
+    }
+
+    function drawPoly(coords, fill) {
+      tctx.beginPath();
+      coords.forEach(([lo, la], i) => {
+        const [x, y] = pt(lo, la);
+        if (i === 0) tctx.moveTo(x, y);
+        else tctx.lineTo(x, y);
+      });
+      tctx.closePath();
+      tctx.fillStyle = fill;
+      tctx.fill();
+    }
+
+    // 大陆轮廓（简化真实经纬度）
+    const continents = [
+      // 北美洲
+      { c: '#2e7d5b', p: [[-168,66],[-150,70],[-125,70],[-108,68],[-92,62],[-80,62],[-65,59],[-55,51],[-66,44],[-75,36],[-81,25],[-84,29],[-97,26],[-96,19],[-88,20],[-83,10],[-79,8],[-88,14],[-105,20],[-112,28],[-117,32],[-124,42],[-128,51],[-138,59],[-154,58],[-165,61]] },
+      // 格陵兰
+      { c: '#cbd5e1', p: [[-52,60],[-40,65],[-22,72],[-18,80],[-36,83],[-58,80],[-62,72],[-54,66]] },
+      // 南美洲
+      { c: '#2d8a5e', p: [[-78,10],[-64,10],[-50,2],[-35,-6],[-38,-16],[-44,-23],[-54,-35],[-65,-42],[-68,-54],[-74,-50],[-72,-35],[-71,-18],[-81,-5],[-79,4]] },
+      // 欧洲
+      { c: '#3d8b5f', p: [[-9,37],[-9,43],[-2,48],[4,52],[9,55],[5,60],[12,68],[26,70],[38,67],[42,56],[36,46],[28,41],[22,38],[16,40],[12,44],[6,43],[0,40],[-5,36]] },
+      // 非洲
+      { c: '#6f8f4e', p: [[-16,15],[-12,28],[-6,35],[10,36],[24,32],[33,31],[43,12],[51,11],[41,-5],[36,-20],[28,-33],[18,-34],[14,-22],[12,-6],[9,4],[-4,5],[-14,10]] },
+      // 亚洲
+      { c: '#3c8559', p: [[28,41],[38,67],[62,72],[96,74],[130,72],[162,67],[174,64],[160,55],[142,53],[134,42],[126,38],[122,31],[120,23],[108,20],[103,12],[100,2],[96,15],[88,22],[80,10],[72,22],[62,25],[54,26],[45,14],[36,28],[32,36]] },
+      // 日本
+      { c: '#3e8c60', p: [[130,32],[134,35],[140,38],[144,44],[141,45],[138,39],[132,34]] },
+      // 东南亚岛屿
+      { c: '#368a5c', p: [[98,5],[104,-5],[118,-7],[116,1],[106,3]] },
+      { c: '#368a5c', p: [[112,4],[118,5],[118,-3],[110,-2]] },
+      // 澳大利亚
+      { c: '#8f814e', p: [[114,-22],[124,-15],[136,-12],[144,-14],[152,-25],[150,-36],[140,-37],[128,-32],[115,-34]] },
+      // 南极洲
+      { c: '#dbeafe', p: [[-180,-72],[-120,-74],[-60,-68],[0,-70],[60,-69],[120,-67],[180,-72],[180,-90],[-180,-90]] }
+    ];
+
+    // 陆地底色 + 海岸浅蓝光晕
+    tctx.shadowColor = 'rgba(56, 189, 248, 0.35)';
+    tctx.shadowBlur = 4;
+    continents.forEach((ct) => drawPoly(ct.p, ct.c));
+    tctx.shadowBlur = 0;
+
+    // 撒哈拉 / 澳洲 / 阿拉伯微暖荒漠带
+    tctx.globalAlpha = 0.42;
+    drawPoly([[-14,22],[12,30],[32,27],[34,15],[14,13],[-12,15]], '#c2a86b');
+    drawPoly([[38,28],[56,26],[52,15],[40,18]], '#c2a86b');
+    drawPoly([[118,-23],[142,-22],[144,-31],[122,-31]], '#c29b62');
+    tctx.globalAlpha = 1;
+
+    // 极地冰盖柔光
+    const iceTop = tctx.createLinearGradient(0, 0, 0, 26);
+    iceTop.addColorStop(0, 'rgba(226, 232, 240, 0.85)');
+    iceTop.addColorStop(1, 'rgba(226, 232, 240, 0)');
+    tctx.fillStyle = iceTop;
+    tctx.fillRect(0, 0, TW, 26);
+
+    const earthData = tctx.getImageData(0, 0, TW, TH).data;
+
+    // 城市夜灯点（简化主要城市群，仅在夜半球显现）
+    const cityMask = new Uint8Array(TW * TH);
+    const cities = [
+      [-74,41],[-87,42],[-118,34],[-122,37],[-99,19],[-46,-23],[-58,-34],
+      [0,51],[2,49],[13,52],[12,42],[29,41],[37,56],[31,30],[3,6],
+      [72,19],[77,28],[88,22],[100,14],[104,1],[114,22],[116,40],[121,31],
+      [127,37],[139,36],[135,35],[151,-34],[145,-38],[55,25],[46,24]
+    ];
+    cities.forEach(([lo, la]) => {
+      const [cx, cy] = pt(lo, la);
+      for (let dy = -3; dy <= 3; dy++) {
+        for (let dx = -3; dx <= 3; dx++) {
+          const dist = Math.hypot(dx, dy);
+          if (dist <= 3.2) {
+            const x = ((Math.round(cx + dx) % TW) + TW) % TW;
+            const y = Math.min(TH - 1, Math.max(0, Math.round(cy + dy)));
+            cityMask[y * TW + x] = Math.max(cityMask[y * TW + x], Math.round((1 - dist / 3.4) * 255));
+          }
+        }
+      }
+    });
+
+    // 程序化云层纹理（独立差速自转）
+    const cloudCanvas = document.createElement('canvas');
+    cloudCanvas.width = TW;
+    cloudCanvas.height = TH;
+    const cctx = cloudCanvas.getContext('2d');
+    let seed = 1337;
+    function rand() {
+      seed = (seed * 16807) % 2147483647;
+      return (seed - 1) / 2147483646;
+    }
+    for (let i = 0; i < 85; i++) {
+      const x = rand() * TW;
+      const y = 18 + rand() * (TH - 36);
+      const rx = 18 + rand() * 52;
+      const ry = 4 + rand() * 11;
+      const a = 0.08 + rand() * 0.16;
+      const g = cctx.createRadialGradient(x, y, 0, x, y, rx);
+      g.addColorStop(0, `rgba(255,255,255,${a})`);
+      g.addColorStop(1, 'rgba(255,255,255,0)');
+      cctx.fillStyle = g;
+      cctx.beginPath();
+      cctx.ellipse(x, y, rx, ry, (rand() - 0.5) * 0.35, 0, Math.PI * 2);
+      cctx.fill();
+      // 左右无缝衔接
+      if (x + rx > TW) {
+        cctx.beginPath();
+        cctx.ellipse(x - TW, y, rx, ry, 0, 0, Math.PI * 2);
+        cctx.fill();
+      }
+    }
+    const cloudData = cctx.getImageData(0, 0, TW, TH).data;
+
+    // 预计算球面像素查找表（仅计算一次，运行时 O(N) 极速达到 60+ FPS）
+    const R = 92;
+    const GSIZE = R * 2;
+    const offCanvas = document.createElement('canvas');
+    offCanvas.width = GSIZE;
+    offCanvas.height = GSIZE;
+    const octx = offCanvas.getContext('2d');
+    const outImg = octx.createImageData(GSIZE, GSIZE);
+    const outPx = outImg.data;
+
+    // 23.4° 真实地轴倾角 + 轻微俯角
+    const TILT_Z = -23.4 * Math.PI / 180;
+    const TILT_X = 12 * Math.PI / 180;
+    const cosZ = Math.cos(TILT_Z), sinZ = Math.sin(TILT_Z);
+    const cosX = Math.cos(TILT_X), sinX = Math.sin(TILT_X);
+
+    // 固定太阳光照方向（右上方略靠前）
+    const lx = 0.62, ly = -0.34, lz = 0.71;
+
+    const lutLon = new Float32Array(GSIZE * GSIZE);
+    const lutLat = new Int16Array(GSIZE * GSIZE);
+    const lutDiff = new Float32Array(GSIZE * GSIZE);
+    const lutSpec = new Float32Array(GSIZE * GSIZE);
+    const lutRim = new Float32Array(GSIZE * GSIZE);
+    const lutAlpha = new Uint8Array(GSIZE * GSIZE);
+
+    for (let py = 0; py < GSIZE; py++) {
+      const ny = (py - R + 0.5) / R;
+      for (let px = 0; px < GSIZE; px++) {
+        const nx = (px - R + 0.5) / R;
+        const r2 = nx * nx + ny * ny;
+        const idx = py * GSIZE + px;
+        if (r2 > 1.0) {
+          lutAlpha[idx] = 0;
+          continue;
+        }
+        const nz = Math.sqrt(1.0 - r2);
+        // 边缘抗锯齿
+        const dist = Math.sqrt(r2);
+        lutAlpha[idx] = dist > 0.985 ? Math.round(((1.0 - dist) / 0.015) * 255) : 255;
+
+        // 漫反射与高光
+        const dot = nx * lx + ny * ly + nz * lz;
+        lutDiff[idx] = dot;
+        const hx = lx, hy = ly, hz = lz + 1.0;
+        const hLen = Math.hypot(hx, hy, hz);
+        const ndh = Math.max(0, (nx * hx + ny * hy + nz * hz) / hLen);
+        lutSpec[idx] = Math.pow(ndh, 24) * 0.34;
+        lutRim[idx] = Math.pow(1.0 - nz, 3.0);
+
+        // 先绕 Z 轴做 23.4° 地轴倾斜，再绕 X 轴做轻微俯视
+        const x1 = nx * cosZ - ny * sinZ;
+        const y1 = nx * sinZ + ny * cosZ;
+        const z1 = nz;
+
+        const y2 = y1 * cosX - z1 * sinX;
+        const z2 = y1 * sinX + z1 * cosX;
+
+        const lat = Math.asin(Math.max(-1, Math.min(1, y2)));
+        const lon = Math.atan2(x1, z2);
+        lutLon[idx] = (lon / (Math.PI * 2) + 0.5) * TW;
+        lutLat[idx] = Math.min(TH - 1, Math.max(0, Math.round((lat / Math.PI + 0.5) * (TH - 1))));
+      }
+    }
+
+    // 绘制倾斜 3D 卫星轨道环（behind=true 画在地球后方，behind=false 画在前方）
+    function drawOrbitRing(cx, cy, angle, behind) {
+      const rx = R * 1.44;
+      const ry = R * 0.36;
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.rotate(-0.34); // 轨道倾角
+
+      ctx.beginPath();
+      if (behind) ctx.ellipse(0, 0, rx, ry, 0, Math.PI, Math.PI * 2);
+      else ctx.ellipse(0, 0, rx, ry, 0, 0, Math.PI);
+
+      const grad = ctx.createLinearGradient(-rx, 0, rx, 0);
+      grad.addColorStop(0, behind ? 'rgba(56,189,248,0.16)' : 'rgba(125,211,252,0.52)');
+      grad.addColorStop(0.5, behind ? 'rgba(99,102,241,0.28)' : 'rgba(56,189,248,0.88)');
+      grad.addColorStop(1, behind ? 'rgba(56,189,248,0.16)' : 'rgba(167,139,250,0.68)');
+      ctx.strokeStyle = grad;
+      ctx.lineWidth = behind ? 1.5 : 2.1;
+      ctx.stroke();
+
+      // 轨道卫星光点
+      const satFront = Math.sin(angle) >= 0;
+      if ((behind && !satFront) || (!behind && satFront)) {
+        const sx = Math.cos(angle) * rx;
+        const sy = Math.sin(angle) * ry;
+        const glow = ctx.createRadialGradient(sx, sy, 0, sx, sy, 11);
+        glow.addColorStop(0, 'rgba(255,255,255,0.95)');
+        glow.addColorStop(0.35, 'rgba(56,189,248,0.75)');
+        glow.addColorStop(1, 'rgba(56,189,248,0)');
+        ctx.fillStyle = glow;
+        ctx.beginPath();
+        ctx.arc(sx, sy, 11, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = '#fff';
+        ctx.beginPath();
+        ctx.arc(sx, sy, 2.9, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.restore();
+    }
+
+    let lonShift = 185; // 默认正面朝向欧亚/太平洋
+    let cloudShift = 0;
+    let satAngle = 0.7;
+    let velocity = 0;
+    let dragging = false;
+    let lastX = 0;
+    let turbo = false;
+
+    if (stage) {
+      stage.addEventListener('pointerdown', (e) => {
+        dragging = true;
+        lastX = e.clientX;
+        velocity = 0;
+        stage.setPointerCapture(e.pointerId);
+      });
+      stage.addEventListener('pointermove', (e) => {
+        if (!dragging) return;
+        const dx = e.clientX - lastX;
+        lastX = e.clientX;
+        lonShift -= dx * 1.15;
+        velocity = -dx * 0.65;
+      });
+      stage.addEventListener('pointerup', () => { dragging = false; });
+      stage.addEventListener('pointercancel', () => { dragging = false; });
+      stage.addEventListener('dblclick', () => {
+        turbo = !turbo;
+        hint.textContent = turbo ? '极速自转中 · 双击恢复平稳' : '23.4° 倾角 3D 自转 · 可拖动视角';
+        triggerJellyPop(document.getElementById('heroOrbit'));
+        showToast(turbo ? '已开启极速星轨自转' : '已恢复自然自转速度');
+      });
+    }
+
+    function renderGlobe() {
+      // 自西向东真实自转（减小中心经度偏移使大陆从左向右移动）
+      if (!dragging) {
+        const baseSpeed = turbo ? 1.55 : 0.28;
+        lonShift -= baseSpeed + velocity;
+        velocity *= 0.93;
+        if (Math.abs(velocity) < 0.01) velocity = 0;
+      }
+      cloudShift -= turbo ? 1.9 : 0.36;
+      satAngle += turbo ? 0.045 : 0.014;
+
+      const sWrap = ((lonShift % TW) + TW) % TW;
+      const cWrap = ((cloudShift % TW) + TW) % TW;
+
+      for (let i = 0; i < GSIZE * GSIZE; i++) {
+        const a = lutAlpha[i];
+        const o = i * 4;
+        if (a === 0) {
+          outPx[o + 3] = 0;
+          continue;
+        }
+        const latRow = lutLat[i] * TW;
+        const tx = ((lutLon[i] + sWrap) | 0) % TW;
+        const cx = ((lutLon[i] + cWrap) | 0) % TW;
+        const tIdx = (latRow + tx) * 4;
+        const cIdx = (latRow + cx) * 4;
+
+        const rBase = earthData[tIdx];
+        const gBase = earthData[tIdx + 1];
+        const bBase = earthData[tIdx + 2];
+
+        const clAlpha = cloudData[cIdx + 3] / 255;
+        const cr = rBase + (242 - rBase) * clAlpha * 0.85;
+        const cg = gBase + (248 - gBase) * clAlpha * 0.85;
+        const cb = bBase + (255 - bBase) * clAlpha * 0.85;
+
+        const dot = lutDiff[i];
+        // 平滑昼夜晨昏线
+        const dayFactor = Math.max(0.14, Math.min(1.0, dot * 1.15 + 0.22));
+        const spec = lutSpec[i];
+        const rim = lutRim[i];
+
+        // 夜半球城市微光
+        let nightR = 0, nightG = 0;
+        if (dot < 0.05) {
+          const city = cityMask[latRow + tx];
+          if (city > 0) {
+            const nf = Math.min(1, (-dot + 0.05) * 3.0) * (city / 255);
+            nightR = nf * 255 * 0.9;
+            nightG = nf * 195 * 0.82;
+          }
+        }
+
+        const rr = cr * dayFactor + spec * 255 + rim * 64 + nightR;
+        const gg = cg * dayFactor + spec * 255 + rim * 176 + nightG;
+        const bb = cb * dayFactor + spec * 255 + rim * 248;
+
+        outPx[o] = rr > 255 ? 255 : rr;
+        outPx[o + 1] = gg > 255 ? 255 : gg;
+        outPx[o + 2] = bb > 255 ? 255 : bb;
+        outPx[o + 3] = a;
+      }
+
+      octx.putImageData(outImg, 0, 0);
+
+      ctx.clearRect(0, 0, SIZE, SIZE);
+      const mid = SIZE / 2;
+
+      // 大气外发光
+      const atmo = ctx.createRadialGradient(mid, mid, R * 0.82, mid, mid, R * 1.24);
+      atmo.addColorStop(0, 'rgba(56, 189, 248, 0.34)');
+      atmo.addColorStop(0.55, 'rgba(56, 189, 248, 0.14)');
+      atmo.addColorStop(1, 'rgba(56, 189, 248, 0)');
+      ctx.fillStyle = atmo;
+      ctx.beginPath();
+      ctx.arc(mid, mid, R * 1.24, 0, Math.PI * 2);
+      ctx.fill();
+
+      // 后半段卫星轨道环
+      drawOrbitRing(mid, mid, satAngle, true);
+
+      // 3D 球体地球
+      ctx.drawImage(offCanvas, mid - R, mid - R);
+
+      // 前半段卫星轨道环
+      drawOrbitRing(mid, mid, satAngle, false);
+
+      requestAnimationFrame(renderGlobe);
+    }
+
+    requestAnimationFrame(renderGlobe);
+  })();
+
+  renderCards();
+  renderLogs();
+  requestAnimationFrame(tickFps);
+</script>
+</body>
+</html>
